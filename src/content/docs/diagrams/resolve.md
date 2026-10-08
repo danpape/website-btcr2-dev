@@ -246,8 +246,8 @@ flowchart TD
 ### Check update.proof
 
 [Check update.proof](https://dcdpr.github.io/did-btcr2/operations/resolve.html#check-update-proof) makes sure that a
-`capabilityInvocation` key of `current_document` signed the update. The time checks use the block that contains the
-Beacon Signal.
+`capabilityInvocation` key of `current_document` signed the update. The verification method of that key must be a
+`Multikey` of the DID with a secp256k1 key. The time checks use the block that contains the Beacon Signal.
 
 ```mermaid
 flowchart TD
@@ -261,9 +261,26 @@ flowchart TD
   VM -->|"no"| Err
   VM -->|"yes"| Key["Get publicKeyMultibase from the<br/>embedded or referenced<br/>verification method"]
   Key -->|"no verification method"| Err
-  Key --> Time{"If present:<br/>created ≤ block header timestamp,<br/>expires ≥ block mediantime,<br/>expires ≥ created?"}
+  Key --> Method{"type = Multikey,<br/>controller = did, and<br/>publicKeyMultibase is a<br/>secp256k1 key?"}
+  Method -->|"no"| Err
+  Method -->|"yes"| Time{"If present:<br/>created ≤ block header timestamp,<br/>expires ≥ block mediantime,<br/>expires ≥ created?"}
   Time -->|"no"| Err
   Time -->|"yes"| Verify{"BIP340 Cryptosuite<br/>bip340-jcs-2025<br/>verifies the update?"}
   Verify -->|"no"| Err
   Verify -->|"yes"| Pass[/"pass"/]
 ```
+
+## Errors
+
+Each did:btcr2 error refines an error type of
+[DID Resolution](https://www.w3.org/TR/did-resolution-1.0/#errors). In the HTTP(S) binding, the specification
+recommends the HTTP status code of the refined type.
+
+| did:btcr2 error | Refines | HTTP status code |
+| --- | --- | --- |
+| [`INVALID_DID_UPDATE`](https://dcdpr.github.io/did-btcr2/errors.html#invalid_did_update) | [`INVALID_DID_DOCUMENT`](https://www.w3.org/TR/did-resolution-1.0/#INVALID_DID_DOCUMENT) | 500 |
+| [`LATE_PUBLISHING`](https://dcdpr.github.io/did-btcr2/errors.html#late_publishing) | [`INVALID_DID_DOCUMENT`](https://www.w3.org/TR/did-resolution-1.0/#INVALID_DID_DOCUMENT) | 500 |
+| [`MISSING_UPDATE_DATA`](https://dcdpr.github.io/did-btcr2/errors.html#missing_update_data) | [`NOT_FOUND`](https://www.w3.org/TR/did-resolution-1.0/#NOT_FOUND) | 404 |
+| [`INVALID_SIGNAL_DATA`](https://dcdpr.github.io/did-btcr2/errors.html#invalid_signal_data) | [`INVALID_OPTIONS`](https://www.w3.org/TR/did-resolution-1.0/#INVALID_OPTIONS) | 400 |
+
+The diagrams also use the DID Resolution types `INVALID_DID`, `INVALID_OPTIONS`, and `NOT_FOUND` directly.

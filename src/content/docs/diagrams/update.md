@@ -61,8 +61,9 @@ flowchart TD
 ## Construct BTCR2 Signed Update
 
 [Construct BTCR2 Signed Update](https://dcdpr.github.io/did-btcr2/operations/update.html#construct-btcr2-signed-update)
-adds a Data Integrity proof. The proof invokes the root capability of the DID. The signer holds the private key or
-has access to it. An external signer is RECOMMENDED.
+adds a Data Integrity proof. The proof invokes the root capability of the DID. The verification method must be a
+`Multikey` of the DID with a secp256k1 key. The signer holds the private key or has access to it. An external signer
+is RECOMMENDED.
 
 ```mermaid
 flowchart TD
@@ -72,8 +73,10 @@ flowchart TD
   Find -->|"no"| Err(["INVALID_DID_UPDATE"]):::error
   Find -->|"yes: reference"| Lookup{"sourceDidDocument.verificationMethod<br/>has that id?"}
   Lookup -->|"no"| Err
-  Lookup -->|"yes"| Suite
-  Find -->|"yes: embedded object"| Suite["Create a BIP340 Cryptosuite:<br/>bip340-jcs-2025 with the signer"]
+  Lookup -->|"yes"| Method
+  Find -->|"yes: embedded object"| Method{"type = Multikey,<br/>controller = sourceDidDocument.id,<br/>and publicKeyMultibase is a<br/>secp256k1 key?"}
+  Method -->|"no"| Err
+  Method -->|"yes"| Suite["Create a BIP340 Cryptosuite:<br/>bip340-jcs-2025 with the signer"]
   Suite --> Config["Fill the Data Integrity Config:<br/>type DataIntegrityProof<br/>verificationMethod<br/>proofPurpose capabilityInvocation<br/>capability urn:zcap:root:(encoded did)<br/>capabilityAction Write<br/>invocationTarget = sourceDidDocument.id"]
   Config --> Proof["cryptosuite.createProof(update, proofConfig)"]
   Proof --> Return[/"BTCR2 Signed Update<br/>(the unsigned update and its proof)"/]
@@ -184,3 +187,8 @@ they don't come from one DID.
   }
 }
 ```
+
+The first context URL, `https://w3id.org/json-ld-patch/v1`, redirects to a host that can fail to serve the context
+file. The specification names the file and gives its SHA-256 digest in
+[BTCR2 Unsigned Update](https://dcdpr.github.io/did-btcr2/data-structures.html#btcr2-unsigned-update). It recommends a
+built-in copy of the context.
