@@ -1,5 +1,5 @@
 Name:           btcr2-dev
-Version:        2.6.0
+Version:        2.7.0
 Release:        1%{?dist}
 Summary:        Static website
 
@@ -55,6 +55,15 @@ if [ $1 -ge 1 ]; then
 fi
 
 %changelog
+* Fri Oct 30 2026 jintekc <github@jintek.consulting> - 2.7.0-1
+- Update to @did-btcr2/api 0.37. The api uses the new packages
+  @did-btcr2/std, @did-btcr2/integrity, and @did-btcr2/keys.
+- TypeScript page: the new package names.
+- SDK, CLI, and Demo pages: the method that signs an update must be a
+  capabilityInvocation Multikey of the DID.
+- Demo: a genesis document must have @context. A beacon service is
+  optional, but a DID without one cannot be updated.
+
 * Thu Oct 08 2026 jintekc <github@jintek.consulting> - 2.6.0-1
 - Update to @did-btcr2/api 0.34. A resolve reads the full history of
   each beacon address.
