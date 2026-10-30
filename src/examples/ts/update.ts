@@ -11,9 +11,9 @@ const secretKey = new Uint8Array(32); // your 32-byte secp256k1 secret key
 const signer = api.kms.signer(api.kms.import(api.crypto.keypair.fromSecret(secretKey)));
 
 // Link a website to the DID. The api resolves the current document first.
-// verificationMethodId and beaconId are optional: the api uses the method
-// that publishes the signer's key and the only beacon that can fund the
-// signal.
+// verificationMethodId and beaconId are optional: the api uses the
+// capabilityInvocation method that publishes the signer's key and the only
+// beacon that can fund the signal.
 const result = await api.updateDid(did, [{
   op: 'add',
   path: '/service/-',

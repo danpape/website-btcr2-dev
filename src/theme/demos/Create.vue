@@ -78,9 +78,9 @@ console.log({ did, beacons });`;
     return `import { createApi } from '@did-btcr2/api';
 
 const api = createApi({ btc: { network: '${net}' } });
-// Genesis document: placeholder ids (did:btcr2:_) and at least one beacon
-// service. api.btcr2.buildGenesisDocument({ verificationMethods: [{ publicKey }] })
-// builds a valid one.
+// Genesis document: the two required contexts, placeholder ids (did:btcr2:_),
+// and a beacon service for updates.
+// api.btcr2.buildGenesisDocument({ verificationMethods: [{ publicKey }] }) builds one.
 const genesisDocument = ${genesisDocText.value.trim() || '{ /* genesis document */ }'};
 // The api checks the document, hashes it (JCS + SHA-256), and encodes the DID.
 const { did, didDocument } = api.btcr2.createExternalFromDocument(genesisDocument);
@@ -239,6 +239,7 @@ const extra = computed(() =>
         rows="10"
         spellcheck="false"
         placeholder="{
+  &quot;@context&quot;: [&quot;https://www.w3.org/ns/did/v1.1&quot;, &quot;https://btcr2.dev/context/v1&quot;],
   &quot;id&quot;: &quot;did:btcr2:_&quot;,
   &quot;verificationMethod&quot;: [{ &quot;id&quot;: &quot;did:btcr2:_#key-0&quot;, … }],
   &quot;service&quot;: [{ &quot;type&quot;: &quot;SingletonBeacon&quot;, … }]

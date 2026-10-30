@@ -123,10 +123,11 @@ signer.
 <Code code={updateExample} lang="ts" title="update.ts" />
 
 Every update failure that the specification names is an `UpdateError` of type
-`INVALID_DID_UPDATE`. Examples: a patch that fails to apply, a key that the
-document does not list in `capabilityInvocation`, and a deactivated DID. A
-signing key that is not a `Multikey` with a `zQ3s` public key is an
-`UpdateError` of type `INVALID_DID_DOCUMENT`.
+`INVALID_DID_UPDATE`. Examples: a patch that fails to apply, a deactivated DID,
+and a signing method that the update cannot use. The signing method must be in
+`capabilityInvocation`, have the type `Multikey` and the DID as its
+`controller`, and have a secp256k1 key in `publicKeyMultibase`
+([ADR 147](https://github.com/dcdpr/did-btcr2-js/blob/main/docs/adr/147-only-the-method-that-signs-an-update-must-be-a-bip340-multikey-and-both-update-paths-check-that-method.md)).
 
 Before the next update, wait until the beacon signal of the last update has
 `minConf` confirmations (default 6). The api compares the resolved `versionId`
